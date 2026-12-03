@@ -261,7 +261,7 @@ function attachListener() {
 
 $('loginBtn').onclick = () => {
   const provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithRedirect(provider);
+  auth.signInWithPopup(provider).catch(e => setStatus('ההתחברות נכשלה: ' + e.message));
 };
 
 $('seedBtn').onclick = async () => {
