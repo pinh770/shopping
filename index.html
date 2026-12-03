@@ -47,11 +47,14 @@ input.search{width:100%;margin-bottom:10px}
 .row.done .name{text-decoration:line-through;color:var(--muted)}
 .bought-tag{color:var(--accent);font-weight:700}
 .center{text-align:center;margin:16px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.top h1{margin:0}
+.greet{font-size:18px;font-weight:600;color:var(--accent);margin:4px 2px 12px}
 </style>
 </head>
 <body>
 <header>
-  <h1>מלאי ורשימת קניות</h1>
+  <div class="top"><h1>מלאי ורשימת קניות</h1><button class="ghost" id="logoutBtn" hidden>התנתקות</button></div>
   <div class="tabs">
     <button id="tabShop" class="on">רשימת קניות</button>
     <button id="tabStock">מלאי בבית</button>
@@ -62,6 +65,7 @@ input.search{width:100%;margin-bottom:10px}
     <p>כדי לראות את הרשימה צריך להתחבר עם חשבון Google המורשה.</p>
     <button class="act" id="loginBtn">התחברות עם Google</button>
   </div>
+  <p id="greet" class="greet" hidden></p>
   <div id="status" class="status" hidden></div>
   <div id="seedWrap" class="center" hidden>
     <button class="act" id="seedBtn">ייבוא ראשוני של המוצרים</button>
@@ -185,7 +189,8 @@ function renderShop() {
     r.append(mk('div', 'name', data.name));
     r.append(mk('div', 'qty', data.buy ? 'כמות: ' + data.buy : ''));
     r.append(mk('div', 'notes', data.notes || ''));
-    const b = mk('button', 'act', 'נקנה');
+    const b = mk('button', 'act', '✓');
+    b.title = 'נקנה';
     b.onclick = () => bought(id);
     r.append(b);
     box.append(r);
@@ -251,6 +256,14 @@ function renderStock() {
 
 function render() { renderShop(); renderStock(); }
 
+function greeting() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return 'בוקר טוב';
+  if (h >= 12 && h < 17) return 'צהריים טובים';
+  if (h >= 17 && h < 21) return 'ערב טוב';
+  return 'לילה טוב';
+}
+
 function attachListener() {
   if (listening) return;
   listening = true;
@@ -263,6 +276,8 @@ function attachListener() {
     setStatus('אין הרשאה לנתונים. בדקו שהחשבון שלכם מורשה.');
   });
 }
+
+$('logoutBtn').onclick = () => auth.signOut();
 
 $('loginBtn').onclick = () => {
   const provider = new firebase.auth.GoogleAuthProvider();
@@ -302,8 +317,18 @@ auth.getRedirectResult().catch(e => setStatus('ההתחברות נכשלה: ' + 
 auth.onAuthStateChanged(user => {
   if (user) {
     $('login').hidden = true;
+    $('logoutBtn').hidden = false;
+    const first = (user.displayName || '').split(' ')[0];
+    $('greet').textContent = greeting() + (first ? ', ' + first : '') + '!';
+    $('greet').hidden = false;
     attachListener();
   } else {
+    rtdb.ref('items').off();
+    listening = false;
+    items = {};
+    render();
+    $('logoutBtn').hidden = true;
+    $('greet').hidden = true;
     $('login').hidden = false;
   }
 });
