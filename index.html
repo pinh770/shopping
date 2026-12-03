@@ -47,18 +47,19 @@ input.search{width:100%;margin-bottom:10px}
 .row.done .name{text-decoration:line-through;color:var(--muted)}
 .bought-tag{color:var(--accent);font-weight:700}
 .center{text-align:center;margin:16px 0}
+main{padding-bottom:90px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:3}
+.tab{flex:1;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;cursor:pointer;padding:4px 0}
+.tab .ico{font-size:22px;line-height:1}
+.tab.on{color:var(--accent);font-weight:700}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .top h1{margin:0}
-.greet{font-size:18px;font-weight:600;color:var(--accent);margin:4px 2px 12px}
+.greet{font-size:18px;font-weight:600;color:#000;margin:4px 2px 12px}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><h1>מלאי ורשימת קניות</h1><button class="ghost" id="logoutBtn" hidden>התנתקות</button></div>
-  <div class="tabs">
-    <button id="tabShop" class="on">רשימת קניות</button>
-    <button id="tabStock">מלאי בבית</button>
-  </div>
 </header>
 <main>
   <div id="login" class="center" hidden>
@@ -82,6 +83,10 @@ input.search{width:100%;margin-bottom:10px}
     <div id="stockList"></div>
   </section>
 </main>
+<nav class="tabbar">
+  <button id="tabShop" class="tab on"><span class="ico">🛒</span><span class="lbl">רשימת קניות</span></button>
+  <button id="tabStock" class="tab"><span class="ico">📦</span><span class="lbl">מלאי בבית</span></button>
+</nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -202,7 +207,8 @@ function renderShop() {
       r.append(mk('div', 'name', data.name));
       r.append(mk('div', 'qty bought-tag', 'נקנה ✓'));
       r.append(mk('div', 'notes', data.notes || ''));
-      const b = mk('button', 'ghost', 'בטל');
+      const b = mk('button', 'ghost', '✕');
+      b.title = 'בטל';
       b.onclick = () => bought(id);
       r.append(b);
       box.append(r);
@@ -319,7 +325,7 @@ auth.onAuthStateChanged(user => {
     $('login').hidden = true;
     $('logoutBtn').hidden = false;
     const first = (user.displayName || '').split(' ')[0];
-    $('greet').textContent = greeting() + (first ? ', ' + first : '') + '!';
+    $('greet').textContent = greeting() + (first ? ', ' + first : '') + '.';
     $('greet').hidden = false;
     attachListener();
   } else {
