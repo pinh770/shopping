@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מלאי ורשימת קניות</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3f9d7a">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -42,6 +42,7 @@ input.search{width:100%;margin-bottom:10px}
 .line .qty{flex:0 0 auto;white-space:nowrap;color:var(--ink);font-size:14px}
 .line .notes{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}
 .line button.act{flex:0 0 auto}
+button.act.round{width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:17px}
 .section{font-weight:700;margin:16px 4px 8px;color:var(--muted);font-size:14px}
 .row.done{opacity:.75}
 .row.done .name{text-decoration:line-through;color:var(--muted)}
@@ -194,7 +195,7 @@ function renderShop() {
     r.append(mk('div', 'name', data.name));
     r.append(mk('div', 'qty', data.buy ? 'כמות: ' + data.buy : ''));
     r.append(mk('div', 'notes', data.notes || ''));
-    const b = mk('button', 'act', '✓');
+    const b = mk('button', 'act round', '✓');
     b.title = 'נקנה';
     b.onclick = () => bought(id);
     r.append(b);
