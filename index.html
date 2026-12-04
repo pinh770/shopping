@@ -69,9 +69,8 @@ main{padding-bottom:90px}
 .modal h3{margin:0 0 4px;font-size:18px}
 .modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
 .modal .round{align-self:center;margin-top:6px}
-.track{display:grid;overflow-x:clip}
-.track>section{grid-area:1/1;width:100%;min-width:0;transition:transform .28s cubic-bezier(.3,.7,.4,1);will-change:transform}
-#viewStock{transform:translateX(-100%)}
+.track{display:block}
+.track>section{transition:opacity .25s ease}
 </style>
 </head>
 <body>
@@ -90,7 +89,7 @@ main{padding-bottom:90px}
   </div>
   <div id="track" class="track">
   <section id="viewShop" dir="rtl"></section>
-  <section id="viewStock" dir="rtl">
+  <section id="viewStock" dir="rtl" hidden>
     <div id="stockBar" class="stock-bar">
       <button class="ghost search-btn" id="searchBtn" title="חיפוש" aria-label="חיפוש"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
       <input id="search" class="search" placeholder="חיפוש מוצר" hidden>
@@ -339,16 +338,22 @@ $('seedBtn').onclick = async () => {
   catch (e) { setStatus('הייבוא נכשל: ' + e.message); }
 };
 
-$('tabShop').onclick = () => {
-  $('viewShop').style.transform = 'translateX(0)';
-  $('viewStock').style.transform = 'translateX(-100%)';
-  $('tabShop').classList.add('on'); $('tabStock').classList.remove('on');
-};
-$('tabStock').onclick = () => {
-  $('viewShop').style.transform = 'translateX(100%)';
-  $('viewStock').style.transform = 'translateX(0)';
-  $('tabStock').classList.add('on'); $('tabShop').classList.remove('on');
-};
+let switchTimer = null;
+function switchTo(which) {
+  const to = which === 'shop' ? $('viewShop') : $('viewStock');
+  const from = which === 'shop' ? $('viewStock') : $('viewShop');
+  if (!to.hidden) return;
+  clearTimeout(switchTimer);
+  from.style.opacity = '0';
+  to.hidden = false;
+  to.style.opacity = '0';
+  requestAnimationFrame(() => requestAnimationFrame(() => { to.style.opacity = '1'; }));
+  switchTimer = setTimeout(() => { from.hidden = true; from.style.opacity = ''; to.style.opacity = ''; }, 260);
+  $('tabShop').classList.toggle('on', which === 'shop');
+  $('tabStock').classList.toggle('on', which === 'stock');
+}
+$('tabShop').onclick = () => switchTo('shop');
+$('tabStock').onclick = () => switchTo('stock');
 $('search').oninput = renderStock;
 $('addToggle').onclick = () => {
   $('addModal').hidden = false;
