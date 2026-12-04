@@ -58,7 +58,7 @@ button.arrow{padding:4px 8px;font-size:14px;line-height:1;border-radius:8px}
 main{padding-bottom:90px}
 .tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:3}
 .tab{flex:1;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;cursor:pointer;padding:4px 0}
-.tab .ico{height:22px;display:flex;align-items:center;justify-content:center}
+.tab .ico{font-size:22px;line-height:1}
 .tab.on{color:var(--accent);font-weight:700}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .top h1{margin:0}
@@ -109,8 +109,8 @@ main{padding-bottom:90px}
   </div>
 </div>
 <nav class="tabbar">
-  <button id="tabShop" class="tab on"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg></span><span class="lbl">רשימת קניות</span></button>
-  <button id="tabStock" class="tab"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span><span class="lbl">מלאי בבית</span></button>
+  <button id="tabShop" class="tab on"><span class="ico">🛒</span><span class="lbl">רשימת קניות</span></button>
+  <button id="tabStock" class="tab"><span class="ico">📦</span><span class="lbl">מלאי בבית</span></button>
 </nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
