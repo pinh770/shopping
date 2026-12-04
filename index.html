@@ -69,8 +69,9 @@ main{padding-bottom:90px}
 .modal h3{margin:0 0 4px;font-size:18px}
 .modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
 .modal .round{align-self:center;margin-top:6px}
-.track{display:flex;direction:ltr;width:200%;transition:transform .28s cubic-bezier(.3,.7,.4,1);overflow-x:clip;will-change:transform;backface-visibility:hidden}
-.track>section{width:50%;flex-shrink:0;min-width:0}
+.track{display:grid;overflow-x:clip}
+.track>section{grid-area:1/1;width:100%;min-width:0;transition:transform .28s cubic-bezier(.3,.7,.4,1);will-change:transform}
+#viewStock{transform:translateX(-100%)}
 </style>
 </head>
 <body>
@@ -339,11 +340,13 @@ $('seedBtn').onclick = async () => {
 };
 
 $('tabShop').onclick = () => {
-  $('track').style.transform = 'translateX(0)';
+  $('viewShop').style.transform = 'translateX(0)';
+  $('viewStock').style.transform = 'translateX(-100%)';
   $('tabShop').classList.add('on'); $('tabStock').classList.remove('on');
 };
 $('tabStock').onclick = () => {
-  $('track').style.transform = 'translateX(-50%)';
+  $('viewShop').style.transform = 'translateX(100%)';
+  $('viewStock').style.transform = 'translateX(0)';
   $('tabStock').classList.add('on'); $('tabShop').classList.remove('on');
 };
 $('search').oninput = renderStock;
