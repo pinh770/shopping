@@ -63,6 +63,12 @@ main{padding-bottom:90px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .top h1{margin:0}
 .greet{font-size:18px;font-weight:600;color:#000;margin:4px 2px 12px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal-bg[hidden]{display:none}
+.modal{background:#fff;border-radius:16px;padding:18px;width:min(92vw,380px);display:flex;flex-direction:column;gap:10px}
+.modal h3{margin:0 0 4px;font-size:18px}
+.modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
+.modal .round{align-self:center;margin-top:6px}
 </style>
 </head>
 <body>
@@ -86,15 +92,18 @@ main{padding-bottom:90px}
       <input id="search" class="search" placeholder="חיפוש מוצר" hidden>
       <button class="ghost search-btn" id="addToggle" title="הוסף מוצר" aria-label="הוסף מוצר"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
     </div>
-    <div class="add" id="addForm" hidden>
-      <input id="newName" class="nm" placeholder="מוצר חדש">
-      <input id="newStock" placeholder="בבית">
-      <input id="newBuy" placeholder="לקנות">
-      <button class="act round" id="addBtn" title="הוסף">✓</button>
-    </div>
     <div id="stockList"></div>
   </section>
 </main>
+<div id="addModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h3>הוספת מוצר</h3>
+    <input id="newName" placeholder="שם המוצר">
+    <input id="newStock" placeholder="בבית">
+    <input id="newBuy" placeholder="לקנות">
+    <button class="act round" id="addBtn" title="הוסף">✓</button>
+  </div>
+</div>
 <nav class="tabbar">
   <button id="tabShop" class="tab on"><span class="ico">🛒</span><span class="lbl">רשימת קניות</span></button>
   <button id="tabStock" class="tab"><span class="ico">📦</span><span class="lbl">מלאי בבית</span></button>
@@ -335,10 +344,10 @@ $('tabStock').onclick = () => {
 };
 $('search').oninput = renderStock;
 $('addToggle').onclick = () => {
-  const f = $('addForm');
-  f.hidden = !f.hidden;
-  if (!f.hidden) $('newName').focus();
+  $('addModal').hidden = false;
+  $('newName').focus();
 };
+$('addModal').onclick = e => { if (e.target.id === 'addModal') $('addModal').hidden = true; };
 $('searchBtn').onclick = () => {
   const s = $('search');
   s.hidden = !s.hidden;
@@ -358,7 +367,7 @@ $('addBtn').onclick = async () => {
       name, stock: $('newStock').value.trim(), buy: $('newBuy').value.trim(), notes: '', toBuy: false
     });
     $('newName').value = ''; $('newStock').value = ''; $('newBuy').value = '';
-    $('addForm').hidden = true;
+    $('addModal').hidden = true;
   } catch (e) { setStatus('ההוספה נכשלה: ' + e.message); }
 };
 
