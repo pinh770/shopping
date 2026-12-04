@@ -69,6 +69,8 @@ main{padding-bottom:90px}
 .modal h3{margin:0 0 4px;font-size:18px}
 .modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
 .modal .round{align-self:center;margin-top:6px}
+.track{display:flex;direction:ltr;width:200%;transition:transform .3s ease;overflow-x:clip}
+.track>section{width:50%;flex-shrink:0;min-width:0}
 </style>
 </head>
 <body>
@@ -85,8 +87,9 @@ main{padding-bottom:90px}
   <div id="seedWrap" class="center" hidden>
     <button class="act" id="seedBtn">ייבוא ראשוני של המוצרים</button>
   </div>
-  <section id="viewShop"></section>
-  <section id="viewStock" hidden>
+  <div id="track" class="track">
+  <section id="viewShop" dir="rtl"></section>
+  <section id="viewStock" dir="rtl">
     <div id="stockBar" class="stock-bar">
       <button class="ghost search-btn" id="searchBtn" title="חיפוש" aria-label="חיפוש"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
       <input id="search" class="search" placeholder="חיפוש מוצר" hidden>
@@ -94,6 +97,7 @@ main{padding-bottom:90px}
     </div>
     <div id="stockList"></div>
   </section>
+  </div>
 </main>
 <div id="addModal" class="modal-bg" hidden>
   <div class="modal">
@@ -335,11 +339,11 @@ $('seedBtn').onclick = async () => {
 };
 
 $('tabShop').onclick = () => {
-  $('viewShop').hidden = false; $('viewStock').hidden = true;
+  $('track').style.transform = 'translateX(0)';
   $('tabShop').classList.add('on'); $('tabStock').classList.remove('on');
 };
 $('tabStock').onclick = () => {
-  $('viewShop').hidden = true; $('viewStock').hidden = false;
+  $('track').style.transform = 'translateX(-50%)';
   $('tabStock').classList.add('on'); $('tabShop').classList.remove('on');
 };
 $('search').oninput = renderStock;
