@@ -89,6 +89,9 @@ main{padding-bottom:90px}
     <button class="act" id="seedBtn">ייבוא ראשוני של המוצרים</button>
   </div>
   <div id="track" class="track">
+  <div id="clearWrap" class="center" hidden>
+    <button class="act" id="clearBtn">נקה כמויות לקנות</button>
+  </div>
   <section id="viewShop" dir="rtl"></section>
   <section id="viewStock" dir="rtl" hidden>
     <div id="stockBar" class="stock-bar">
@@ -317,12 +320,28 @@ function attachListener() {
   rtdb.ref(base).on('value', snap => {
     items = snap.val() || {};
     $('seedWrap').hidden = Object.keys(items).length > 0;
+    $('clearWrap').hidden = Object.keys(items).length === 0;
     setStatus('');
     render();
   }, err => {
     setStatus('אין הרשאה לנתונים. בדקו שהחשבון שלכם מורשה.');
   });
 }
+
+let clearArmed = false;
+$('clearBtn').onclick = async () => {
+  if (!clearArmed) { clearArmed = true; $('clearBtn').textContent = 'לחצו שוב לאישור'; return; }
+  const updates = {};
+  for (const [id, d] of Object.entries(items)) {
+    updates[base + '/' + id + '/buy'] = '';
+    updates[base + '/' + id + '/toBuy'] = false;
+    updates[base + '/' + id + '/bought'] = false;
+  }
+  try { await rtdb.ref().update(updates); setStatus('הכמויות נוקו'); }
+  catch (e) { setStatus('הניקוי נכשל: ' + e.message); }
+  clearArmed = false;
+  $('clearBtn').textContent = 'נקה כמויות לקנות';
+};
 
 $('logoutBtn').onclick = () => auth.signOut();
 
