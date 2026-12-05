@@ -89,15 +89,12 @@ main{padding-bottom:90px}
     <button class="act" id="seedBtn">ייבוא ראשוני של המוצרים</button>
   </div>
   <div id="track" class="track">
-  <div id="clearWrap" class="center" hidden>
-    <button class="act" id="clearBtn">נקה כמויות לקנות</button>
-  </div>
   <section id="viewShop" dir="rtl"></section>
   <section id="viewStock" dir="rtl" hidden>
     <div id="stockBar" class="stock-bar">
       <button class="ghost search-btn" id="searchBtn" title="חיפוש" aria-label="חיפוש"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
       <input id="search" class="search" placeholder="חיפוש מוצר" hidden>
-      <button class="ghost search-btn" id="addToggle" title="הוסף מוצר" aria-label="הוסף מוצר"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      <button class="ghost search-btn" id="addToggle" title="הוסף מוצר" aria-label="הוסף מוצר"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button><button class="ghost search-btn" id="clearBtn" title="נקה כמויות לקנות" aria-label="נקה כמויות לקנות"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></button>
     </div>
     <div id="stockList"></div>
   </section>
@@ -320,7 +317,6 @@ function attachListener() {
   rtdb.ref(base).on('value', snap => {
     items = snap.val() || {};
     $('seedWrap').hidden = Object.keys(items).length > 0;
-    $('clearWrap').hidden = Object.keys(items).length === 0;
     setStatus('');
     render();
   }, err => {
@@ -330,7 +326,7 @@ function attachListener() {
 
 let clearArmed = false;
 $('clearBtn').onclick = async () => {
-  if (!clearArmed) { clearArmed = true; $('clearBtn').textContent = 'לחצו שוב לאישור'; return; }
+  if (!clearArmed) { clearArmed = true; setStatus('לחצו שוב כדי לנקות את כל הכמויות לקנות'); return; }
   const updates = {};
   for (const [id, d] of Object.entries(items)) {
     updates[base + '/' + id + '/buy'] = '';
@@ -340,7 +336,6 @@ $('clearBtn').onclick = async () => {
   try { await rtdb.ref().update(updates); setStatus('הכמויות נוקו'); }
   catch (e) { setStatus('הניקוי נכשל: ' + e.message); }
   clearArmed = false;
-  $('clearBtn').textContent = 'נקה כמויות לקנות';
 };
 
 $('logoutBtn').onclick = () => auth.signOut();
