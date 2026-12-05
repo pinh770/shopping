@@ -71,6 +71,7 @@ main{padding-bottom:90px}
 .modal .round{align-self:center;margin-top:6px}
 .track{display:block}
 .track>section{transition:opacity .25s ease}
+.qty-box{width:64px;padding:8px 6px;text-align:center;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px}
 </style>
 </head>
 <body>
@@ -277,15 +278,16 @@ function renderStock() {
   for (const { id, data } of rows) {
     const r = mk('div', 'row');
     r.append(mk('div', 'name', data.name));
-    const lab = mk('label');
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = !!data.toBuy;
-    cb.onchange = () => save(id, { toBuy: cb.checked, bought: false });
-    lab.append(cb, ' לקנות');
-    r.append(lab);
+    const qty = document.createElement('input');
+    qty.className = 'qty-box';
+    qty.placeholder = 'לקנות';
+    qty.value = data.buy || '';
+    qty.onchange = () => {
+      const v = qty.value.trim();
+      save(id, { buy: v, toBuy: v !== '', bought: false });
+    };
+    r.append(qty);
     r.append(field('בבית', data.stock, v => save(id, { stock: v })));
-    r.append(field('כמות לקנות', data.buy, v => save(id, { buy: v })));
     const notes = field('הערות', data.notes, v => save(id, { notes: v }));
     notes.className = 'wide';
     r.append(notes);
