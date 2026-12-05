@@ -356,7 +356,10 @@ function switchTo(which) {
 }
 $('tabShop').onclick = () => switchTo('shop');
 $('tabStock').onclick = () => switchTo('stock');
-$('search').oninput = renderStock;
+$('search').oninput = () => {
+  if (!$('search').value.trim()) $('search').hidden = true;
+  renderStock();
+};
 $('addToggle').onclick = () => {
   $('addModal').hidden = false;
   $('newName').focus();
