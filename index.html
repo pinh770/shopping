@@ -69,7 +69,8 @@ main{padding-bottom:90px}
 .modal h3{margin:0 0 4px;font-size:18px}
 .modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
 .modal .round{align-self:center;margin-top:6px}
-.track{display:block}
+.track{display:grid}
+.track>section{grid-area:1/1;transition:transform .28s cubic-bezier(.3,.7,.4,1)}
 .qty-box{width:64px;padding:8px 6px;text-align:center;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px}
 </style>
 </head>
@@ -353,15 +354,44 @@ $('seedBtn').onclick = async () => {
   catch (e) { setStatus('הייבוא נכשל: ' + e.message); }
 };
 
+let switchTimer = null;
 function switchTo(which) {
   const toStock = which === 'stock';
-  $('viewShop').hidden = toStock;
-  $('viewStock').hidden = !toStock;
+  const to = toStock ? $('viewStock') : $('viewShop');
+  const from = toStock ? $('viewShop') : $('viewStock');
+  if (!to.hidden) return;
+  clearTimeout(switchTimer);
+  to.style.transition = 'none';
+  to.style.transform = 'translateX(' + (toStock ? '-100%' : '100%') + ')';
+  to.hidden = false;
+  void to.offsetWidth;
+  to.style.transition = '';
+  requestAnimationFrame(() => {
+    to.style.transform = 'translateX(0)';
+    from.style.transform = 'translateX(' + (toStock ? '100%' : '-100%') + ')';
+  });
+  switchTimer = setTimeout(() => {
+    from.hidden = true;
+    from.style.transform = '';
+    to.style.transform = '';
+  }, 300);
   $('tabShop').classList.toggle('on', !toStock);
   $('tabStock').classList.toggle('on', toStock);
 }
 $('tabShop').onclick = () => switchTo('shop');
 $('tabStock').onclick = () => switchTo('stock');
+let touchX = null, touchY = null;
+document.addEventListener('touchstart', e => {
+  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (touchX === null || e.target.tagName === 'INPUT') { touchX = null; return; }
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  touchX = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (dx > 0) switchTo('stock'); else switchTo('shop');
+}, { passive: true });
 $('search').oninput = () => {
   if (!$('search').value.trim()) $('search').hidden = true;
   renderStock();
