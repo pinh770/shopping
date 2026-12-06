@@ -70,7 +70,15 @@ main{padding-bottom:90px}
 .modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
 .modal .round{align-self:center;margin-top:6px}
 .track{display:grid}
-.track>section{grid-area:1/1;transition:transform .28s cubic-bezier(.3,.7,.4,1)}
+.track>section{grid-area:1/1}
+@keyframes inL{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes inR{from{transform:translateX(100%)}to{transform:none}}
+@keyframes outL{from{transform:none}to{transform:translateX(-100%)}}
+@keyframes outR{from{transform:none}to{transform:translateX(100%)}}
+.track>.in-l{animation:inL .28s ease-out both;z-index:2}
+.track>.in-r{animation:inR .28s ease-out both;z-index:2}
+.track>.out-l{animation:outL .28s ease-in both}
+.track>.out-r{animation:outR .28s ease-in both}
 .qty-box{width:64px;padding:8px 6px;text-align:center;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px}
 </style>
 </head>
@@ -360,21 +368,18 @@ function switchTo(which) {
   const to = toStock ? $('viewStock') : $('viewShop');
   const from = toStock ? $('viewShop') : $('viewStock');
   if (!to.hidden) return;
+  window.scrollTo(0, 0);
   clearTimeout(switchTimer);
-  to.style.transition = 'none';
-  to.style.transform = 'translateX(' + (toStock ? '-100%' : '100%') + ')';
+  from.classList.remove('in-l', 'in-r');
+  to.classList.remove('out-l', 'out-r');
+  from.classList.add(toStock ? 'out-r' : 'out-l');
   to.hidden = false;
-  void to.offsetWidth;
-  to.style.transition = '';
-  requestAnimationFrame(() => {
-    to.style.transform = 'translateX(0)';
-    from.style.transform = 'translateX(' + (toStock ? '100%' : '-100%') + ')';
-  });
+  to.classList.add(toStock ? 'in-l' : 'in-r');
   switchTimer = setTimeout(() => {
     from.hidden = true;
-    from.style.transform = '';
-    to.style.transform = '';
-  }, 300);
+    from.classList.remove('out-l', 'out-r');
+    to.classList.remove('in-l', 'in-r');
+  }, 290);
   $('tabShop').classList.toggle('on', !toStock);
   $('tabStock').classList.toggle('on', toStock);
 }
