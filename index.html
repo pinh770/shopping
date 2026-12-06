@@ -76,6 +76,8 @@ main{padding-bottom:90px}
 .notes-line .notes-f{flex:1;min-width:0}
 .del-icon{width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#c0392b;background:none;border:1px solid #f2c4c4;cursor:pointer}
 .del-icon.armed{background:#fbe3e3}
+.stock-line{display:flex;align-items:flex-end;gap:8px}
+.stock-line .half-f{width:50%;min-width:0}
 </style>
 </head>
 <body>
@@ -311,8 +313,12 @@ function renderStock() {
       const v = qty.value.trim();
       save(id, { buy: v, toBuy: v !== '', bought: false });
     };
-    r.append(qty);
-    r.append(field('בבית', data.stock, v => save(id, { stock: v })));
+    const sl = mk('div', 'stock-line');
+    sl.append(qty);
+    const stockF = field('בבית', data.stock, v => save(id, { stock: v }));
+    stockF.classList.add('half-f');
+    sl.append(stockF);
+    r.append(sl);
     const line = mk('div', 'notes-line');
     const notes = field('הערות', data.notes, v => save(id, { notes: v }));
     notes.classList.add('notes-f');
