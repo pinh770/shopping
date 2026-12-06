@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f8f7;--card:#ffffff;--ink:#23302b;--muted:#7a8a83;--accent:#3f9d7a;--line:#e3ebe7;--warn:#c8643d}
-body{margin:0;overflow-x:hidden;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4}
+body{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 header{padding:14px 16px 12px;position:sticky;top:0;background:rgba(246,248,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:2}
@@ -69,8 +69,8 @@ main{padding-bottom:90px}
 .modal h3{margin:0 0 4px;font-size:18px}
 .modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
 .modal .round{align-self:center;margin-top:6px}
-.track{display:grid}
-.track>section{grid-area:1/1}
+.track{display:grid;grid-template-columns:minmax(0,1fr)}
+.track>section{grid-area:1/1;min-width:0}
 @keyframes inL{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes inR{from{transform:translateX(100%)}to{transform:none}}
 @keyframes outL{from{transform:none}to{transform:translateX(-100%)}}
@@ -205,11 +205,21 @@ function save(id, fields) {
 async function bought(id) {
   const d = items[id];
   if (!d) return;
-  if (d.bought) { await save(id, { bought: false }); return; }
+  if (d.bought) {
+    const fields = { bought: false, lastBuy: null };
+    const lb = num(d.lastBuy);
+    if (!isNaN(lb) && lb > 0) {
+      const cur = d.stock === '' ? 0 : num(d.stock);
+      fields.stock = String(cur - lb);
+      fields.buy = d.lastBuy;
+    }
+    await save(id, fields);
+    return;
+  }
   const buy = num(d.buy);
   const stock = d.stock === '' ? 0 : num(d.stock);
   const fields = { bought: true };
-  if (!isNaN(buy) && buy > 0 && !isNaN(stock)) { fields.stock = String(stock + buy); fields.buy = ''; }
+  if (!isNaN(buy) && buy > 0 && !isNaN(stock)) { fields.stock = String(stock + buy); fields.lastBuy = d.buy; fields.buy = ''; }
   await save(id, fields);
 }
 
