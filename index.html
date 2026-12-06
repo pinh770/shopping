@@ -69,16 +69,8 @@ main{padding-bottom:90px}
 .modal h3{margin:0 0 4px;font-size:18px}
 .modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
 .modal .round{align-self:center;margin-top:6px}
-.track{display:grid;grid-template-columns:minmax(0,1fr)}
-.track>section{grid-area:1/1;min-width:0}
-@keyframes inL{from{transform:translateX(-100%)}to{transform:none}}
-@keyframes inR{from{transform:translateX(100%)}to{transform:none}}
-@keyframes outL{from{transform:none}to{transform:translateX(-100%)}}
-@keyframes outR{from{transform:none}to{transform:translateX(100%)}}
-.track>.in-l{animation:inL .28s ease-out both;z-index:2}
-.track>.in-r{animation:inR .28s ease-out both;z-index:2}
-.track>.out-l{animation:outL .28s ease-in both}
-.track>.out-r{animation:outR .28s ease-in both}
+.track{display:block}
+
 .qty-box{width:64px;padding:8px 6px;text-align:center;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px}
 </style>
 </head>
@@ -372,24 +364,10 @@ $('seedBtn').onclick = async () => {
   catch (e) { setStatus('הייבוא נכשל: ' + e.message); }
 };
 
-let switchTimer = null;
 function switchTo(which) {
   const toStock = which === 'stock';
-  const to = toStock ? $('viewStock') : $('viewShop');
-  const from = toStock ? $('viewShop') : $('viewStock');
-  if (!to.hidden) return;
-  window.scrollTo(0, 0);
-  clearTimeout(switchTimer);
-  from.classList.remove('in-l', 'in-r');
-  to.classList.remove('out-l', 'out-r');
-  from.classList.add(toStock ? 'out-r' : 'out-l');
-  to.hidden = false;
-  to.classList.add(toStock ? 'in-l' : 'in-r');
-  switchTimer = setTimeout(() => {
-    from.hidden = true;
-    from.classList.remove('out-l', 'out-r');
-    to.classList.remove('in-l', 'in-r');
-  }, 290);
+  $('viewShop').hidden = toStock;
+  $('viewStock').hidden = !toStock;
   $('tabShop').classList.toggle('on', !toStock);
   $('tabStock').classList.toggle('on', toStock);
 }
