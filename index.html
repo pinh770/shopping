@@ -267,7 +267,7 @@ function renderShop() {
       if (qty.hidden || qty.value !== (data.buy || '')) return;
       qty.hidden = true; qtyNum.hidden = false; pen.hidden = false;
     };
-    qty.onkeydown = e => { if (e.key === 'Escape') qty.blur(); };
+    qty.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') qty.blur(); };
     pen.onclick = () => { qtyNum.hidden = true; pen.hidden = true; qty.hidden = false; qty.focus(); qty.select(); };
     qtyWrap.append(qtyNum, pen, qty);
     r.append(qtyWrap);
