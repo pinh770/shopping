@@ -276,7 +276,7 @@ function renderShop() {
       const t = mk('button', 'ghost arrow', isOpen ? '▴' : '▾');
       t.title = 'הערות';
       t.onclick = () => { isOpen ? openNotes.delete(id) : openNotes.add(id); render(); };
-      r.append(t);
+      qtyWrap.insertBefore(t, pen);
     }
     const b = mk('button', 'act round', '✓');
     b.title = 'נקנה';
