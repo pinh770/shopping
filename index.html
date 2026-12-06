@@ -89,7 +89,7 @@ main{padding-bottom:90px}
     <button class="act" id="seedBtn">ייבוא ראשוני של המוצרים</button>
   </div>
   <div id="track" class="track">
-  <section id="viewShop" dir="rtl"></section>
+  <section id="viewShop" dir="rtl"><div id="shopBar" class="stock-bar" style="justify-content:flex-end"><button class="ghost search-btn" id="oneToggle" title="מוצר חד פעמי" aria-label="מוצר חד פעמי"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></section>
   <section id="viewStock" dir="rtl" hidden>
     <div id="stockBar" class="stock-bar">
       <button class="ghost search-btn" id="searchBtn" title="חיפוש" aria-label="חיפוש"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
@@ -107,6 +107,14 @@ main{padding-bottom:90px}
     <input id="newStock" placeholder="בבית">
     <input id="newBuy" placeholder="לקנות">
     <button class="act round" id="addBtn" title="הוסף">✓</button>
+  </div>
+</div>
+<div id="oneModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h3>מוצר לקנייה חד פעמית</h3>
+    <input id="oneName" placeholder="שם המוצר">
+    <input id="oneQty" placeholder="כמות">
+    <button class="act round" id="oneBtn" title="הוסף">✓</button>
   </div>
 </div>
 <nav class="tabbar">
@@ -211,18 +219,21 @@ async function bought(id) {
   const buy = num(d.buy);
   const stock = d.stock === '' ? 0 : num(d.stock);
   const fields = { bought: true };
-  if (!isNaN(buy) && buy > 0 && !isNaN(stock)) { fields.stock = String(stock + buy); fields.lastBuy = d.buy; fields.buy = ''; }
+  if (!isNaN(buy) && buy > 0 && !isNaN(stock) && !d.oneTime) { fields.stock = String(stock + buy); fields.lastBuy = d.buy; fields.buy = ''; }
   await save(id, fields);
 }
 
 async function clearDone() {
   const done = list().filter(x => x.data.toBuy && x.data.bought);
-  for (const { id } of done) await save(id, { toBuy: false, bought: false });
+  for (const { id, data } of done) {
+    if (data.oneTime) await rtdb.ref(base + '/' + id).remove();
+    else await save(id, { toBuy: false, bought: false });
+  }
 }
 
 function renderShop() {
   const box = $('viewShop');
-  box.replaceChildren();
+  box.replaceChildren($('shopBar'));
   const all = list().filter(x => x.data.toBuy).sort(byName);
   if (!all.length) { box.append(mk('div', 'empty', 'אין פריטים ברשימה')); return; }
   const todo = all.filter(x => !x.data.bought);
@@ -283,7 +294,7 @@ function renderStock() {
   const box = $('stockList');
   box.replaceChildren();
   const q = $('search').value.trim();
-  const rows = list().filter(x => !q || x.data.name.includes(q)).sort(byName);
+  const rows = list().filter(x => !x.data.oneTime && (!q || x.data.name.includes(q))).sort(byName);
   if (!rows.length) { box.append(mk('div', 'empty', 'אין מוצרים')); return; }
   for (const { id, data } of rows) {
     const r = mk('div', 'row');
@@ -339,6 +350,7 @@ $('clearBtn').onclick = async () => {
   if (!clearArmed) { clearArmed = true; setStatus('לחצו שוב כדי לנקות את כל הכמויות לקנות'); return; }
   const updates = {};
   for (const [id, d] of Object.entries(items)) {
+    if (d.oneTime) { updates[base + '/' + id] = null; continue; }
     updates[base + '/' + id + '/buy'] = '';
     updates[base + '/' + id + '/toBuy'] = false;
     updates[base + '/' + id + '/bought'] = false;
@@ -346,6 +358,18 @@ $('clearBtn').onclick = async () => {
   try { await rtdb.ref().update(updates); setStatus('הכמויות נוקו'); }
   catch (e) { setStatus('הניקוי נכשל: ' + e.message); }
   clearArmed = false;
+};
+
+$('oneToggle').onclick = () => { $('oneModal').hidden = false; $('oneName').focus(); };
+$('oneModal').onclick = e => { if (e.target.id === 'oneModal') $('oneModal').hidden = true; };
+$('oneBtn').onclick = async () => {
+  const name = $('oneName').value.trim();
+  if (!name) return;
+  try {
+    await rtdb.ref(base).push({ name, stock: '', buy: $('oneQty').value.trim(), notes: '', toBuy: true, bought: false, oneTime: true });
+    $('oneName').value = ''; $('oneQty').value = '';
+    $('oneModal').hidden = true;
+  } catch (e) { setStatus('ההוספה נכשלה: ' + e.message); }
 };
 
 $('logoutBtn').onclick = () => auth.signOut();
