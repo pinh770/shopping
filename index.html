@@ -70,6 +70,11 @@ main{padding-bottom:90px}
 .modal h3{margin:0 0 4px;font-size:18px}
 .modal input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit}
 .modal .round{align-self:center;margin-top:6px}
+#pickList{max-height:50vh;overflow-y:auto;display:flex;flex-direction:column}
+.pick-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pick-name{flex:1;font-size:16px}
+.pick-row .qty-box{width:70px}
+.pick-row button.act.round{margin:0;flex:0 0 auto}
 .track{display:block}
 
 .qty-box{width:64px;padding:8px 6px;text-align:center;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px}
@@ -99,7 +104,7 @@ main{padding-bottom:90px}
     <button class="act" id="seedBtn">ייבוא ראשוני של המוצרים</button>
   </div>
   <div id="track" class="track">
-  <section id="viewShop" dir="rtl"><div id="shopBar" class="stock-bar" style="justify-content:flex-end"><button class="ghost search-btn" id="oneToggle" title="מוצר חד פעמי" aria-label="מוצר חד פעמי"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></section>
+  <section id="viewShop" dir="rtl"><div id="shopBar" class="stock-bar" style="justify-content:flex-end;gap:8px"><button class="ghost search-btn" id="pickToggle" title="הוספה מהמלאי" aria-label="הוספה מהמלאי"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></button><button class="ghost search-btn" id="oneToggle" title="מוצר חד פעמי" aria-label="מוצר חד פעמי"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></section>
   <section id="viewStock" dir="rtl" hidden>
     <div id="stockBar" class="stock-bar">
       <button class="ghost search-btn" id="searchBtn" title="חיפוש" aria-label="חיפוש"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
@@ -117,6 +122,13 @@ main{padding-bottom:90px}
     <input id="newStock" placeholder="בבית">
     <input id="newBuy" placeholder="לקנות">
     <button class="act round" id="addBtn" title="הוסף">✓</button>
+  </div>
+</div>
+<div id="pickModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h3>הוספה מהמלאי</h3>
+    <input id="pickSearch" placeholder="חיפוש מוצר">
+    <div id="pickList"></div>
   </div>
 </div>
 <div id="oneModal" class="modal-bg" hidden>
@@ -394,6 +406,40 @@ $('clearBtn').onclick = async () => {
 };
 
 $('oneToggle').onclick = () => { $('oneModal').hidden = false; $('oneName').focus(); };
+function renderPick() {
+  const box = $('pickList');
+  box.replaceChildren();
+  const q = $('pickSearch').value.trim();
+  const rows = list().filter(x => !x.data.oneTime && !x.data.toBuy && (!q || x.data.name.includes(q))).sort(byName);
+  if (!rows.length) { box.append(mk('div', 'empty', 'אין מוצרים להוספה')); return; }
+  for (const { id, data } of rows) {
+    const r = mk('div', 'pick-row');
+    r.append(mk('span', 'pick-name', data.name));
+    const inp = document.createElement('input');
+    inp.className = 'qty-box';
+    inp.placeholder = 'כמות';
+    inp.inputMode = 'decimal';
+    const add = mk('button', 'act round', '+');
+    const doAdd = () => {
+      const v = inp.value.trim();
+      if (!v) { inp.focus(); return; }
+      save(id, { buy: v, toBuy: true, bought: false });
+      $('pickModal').hidden = true;
+    };
+    add.onclick = doAdd;
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } };
+    r.append(inp, add);
+    box.append(r);
+  }
+}
+$('pickToggle').onclick = () => {
+  $('pickSearch').value = '';
+  renderPick();
+  $('pickModal').hidden = false;
+  $('pickSearch').focus();
+};
+$('pickSearch').oninput = renderPick;
+$('pickModal').onclick = e => { if (e.target.id === 'pickModal') $('pickModal').hidden = true; };
 $('oneModal').onclick = e => { if (e.target.id === 'oneModal') $('oneModal').hidden = true; };
 $('oneBtn').onclick = async () => {
   const name = $('oneName').value.trim();
