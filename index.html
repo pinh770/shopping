@@ -301,6 +301,17 @@ function renderShop() {
       t.onclick = () => { isOpen ? openNotes.delete(id) : openNotes.add(id); render(); };
       qtyWrap.insertBefore(t, pen);
     }
+    const rm = mk('button', 'del-icon');
+    rm.title = 'הסר מהרשימה';
+    rm.setAttribute('aria-label', 'הסר מהרשימה');
+    rm.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>';
+    rm.onclick = () => {
+      if (armed !== id) { armed = id; rm.classList.add('armed'); setStatus('לחצו שוב על הפח כדי להסיר מהרשימה'); return; }
+      armed = null;
+      if (data.oneTime) rtdb.ref(base + '/' + id).remove().catch(() => setStatus('ההסרה נכשלה'));
+      else save(id, { toBuy: false, bought: false });
+    };
+    r.append(rm);
     const b = mk('button', 'act round', '✓');
     b.title = 'נקנה';
     b.onclick = () => bought(id);
