@@ -73,6 +73,9 @@ main{padding-bottom:90px}
 #pickList{max-height:50vh;overflow-y:auto;display:flex;flex-direction:column}
 .pick-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .pick-name{flex:1;font-size:16px}
+.confirm-row{display:flex;gap:10px}
+.confirm-row button{flex:1}
+.choice-btn.danger{color:#c0392b;border-color:#c0392b}
 .choice-btn{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;font-weight:600;cursor:pointer}
 .pick-row .qty-box{width:70px}
 .pick-row button.act.round{margin:0;flex:0 0 auto}
@@ -133,6 +136,15 @@ main{padding-bottom:90px}
     <h3>להוסיף לרשימה</h3>
     <button class="choice-btn" id="chooseOne">מוצר חד פעמי</button>
     <button class="choice-btn" id="chooseHome">מוצר מהבית</button>
+  </div>
+</div>
+<div id="confirmModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h3 id="confirmText"></h3>
+    <div class="confirm-row">
+      <button class="choice-btn" id="confirmNo">ביטול</button>
+      <button class="choice-btn danger" id="confirmYes">אישור</button>
+    </div>
   </div>
 </div>
 <div id="pickModal" class="modal-bg" hidden>
@@ -305,12 +317,10 @@ function renderShop() {
     rm.title = 'הסר מהרשימה';
     rm.setAttribute('aria-label', 'הסר מהרשימה');
     rm.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>';
-    rm.onclick = () => {
-      if (armed !== id) { armed = id; rm.classList.add('armed'); setStatus('לחצו שוב על הפח כדי להסיר מהרשימה'); return; }
-      armed = null;
+    rm.onclick = () => askConfirm('להסיר את ' + data.name + ' מהרשימה?', () => {
       if (data.oneTime) rtdb.ref(base + '/' + id).remove().catch(() => setStatus('ההסרה נכשלה'));
       else save(id, { toBuy: false, bought: false });
-    };
+    }, 'הסר');
     r.append(rm);
     const b = mk('button', 'act round', '✓');
     b.title = 'נקנה';
@@ -451,6 +461,14 @@ $('chooseHome').onclick = () => {
   $('pickModal').hidden = false;
   $('pickSearch').focus();
 };
+function askConfirm(text, yes, label) {
+  $('confirmText').textContent = text;
+  $('confirmYes').textContent = label || 'אישור';
+  $('confirmModal').hidden = false;
+  $('confirmYes').onclick = () => { $('confirmModal').hidden = true; yes(); };
+}
+$('confirmNo').onclick = () => { $('confirmModal').hidden = true; };
+$('confirmModal').onclick = e => { if (e.target.id === 'confirmModal') $('confirmModal').hidden = true; };
 function renderPick() {
   const box = $('pickList');
   box.replaceChildren();
