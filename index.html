@@ -300,11 +300,14 @@ function renderShop() {
     qty.onchange = () => save(id, { buy: qty.value.trim() });
     qty.onblur = () => {
       if (qty.hidden || qty.value !== (data.buy || '')) return;
-      qty.hidden = true; qtyNum.hidden = false; pen.hidden = false;
+      qty.hidden = true; qtyNum.hidden = false; pen.hidden = false; rm.hidden = true;
     };
     qty.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') qty.blur(); };
-    pen.onclick = () => { qtyNum.hidden = true; pen.hidden = true; qty.hidden = false; qty.focus(); qty.select(); };
+    pen.onclick = () => { qtyNum.hidden = true; pen.hidden = true; qty.hidden = false; rm.hidden = false; qty.focus(); qty.select(); };
     qtyWrap.append(qtyNum, pen, qty);
+    rm.hidden = true;
+    rm.onmousedown = e => e.preventDefault();
+    qtyWrap.append(rm);
     r.append(qtyWrap);
     if (data.notes) {
       const isOpen = openNotes.has(id);
@@ -321,7 +324,6 @@ function renderShop() {
       if (data.oneTime) rtdb.ref(base + '/' + id).remove().catch(() => setStatus('ההסרה נכשלה'));
       else save(id, { toBuy: false, bought: false });
     }, 'הסר');
-    r.append(rm);
     const b = mk('button', 'act round', '✓');
     b.title = 'נקנה';
     b.onclick = () => bought(id);
