@@ -78,6 +78,7 @@ main{padding-bottom:90px}
 .pick-row button.act.round{margin:0;flex:0 0 auto}
 .track{display:block}
 
+.buy-chk{flex:0 0 auto;width:22px;height:22px;margin:0 4px 0 0;accent-color:var(--accent);cursor:pointer}
 .qty-box{width:64px;padding:8px 6px;text-align:center;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px}
 .notes-line{display:flex;align-items:flex-end;gap:8px;width:100%}
 .notes-line .notes-f{flex:1;min-width:0}
@@ -351,8 +352,18 @@ function renderStock() {
       const v = qty.value.trim();
       save(id, { buy: v, toBuy: v !== '', bought: false });
     };
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.className = 'buy-chk';
+    chk.title = 'לקנות';
+    chk.setAttribute('aria-label', 'לקנות');
+    chk.checked = !!data.toBuy;
+    chk.onchange = () => {
+      save(id, { toBuy: chk.checked, bought: false });
+      if (chk.checked && !qty.value.trim()) qty.focus();
+    };
     const sl = mk('div', 'stock-line');
-    sl.append(qty);
+    sl.append(chk, qty);
     const stockF = field('בבית', data.stock, v => save(id, { stock: v }));
     stockF.classList.add('half-f');
     sl.append(stockF);
