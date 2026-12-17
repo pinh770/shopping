@@ -161,7 +161,6 @@ main{padding-bottom:90px}
     <h3>מוצר לקנייה חד פעמית</h3>
     <input id="oneName" placeholder="שם המוצר">
     <input id="oneQty" placeholder="כמות">
-    <select id="oneCat"></select>
     <button class="act round" id="oneBtn" title="הוסף">✓</button>
   </div>
 </div>
@@ -245,8 +244,8 @@ function setStatus(t) { $('status').textContent = t; $('status').hidden = !t; }
 function list() { return Object.entries(items).map(([id, data]) => ({ id, data })); }
 function byName(a, b) { return a.data.name.localeCompare(b.data.name, 'he'); }
 const CATS = ['ירקות ופירות', 'בשר ודגים', 'מוצרי חלב', 'לחם ומאפים', 'מזווה', 'משקאות', 'חטיפים ומתוקים', 'ניקיון', 'אחר'];
-function catOf(d) { return CATS.includes(d.cat) ? d.cat : 'אחר'; }
-function catIdx(d) { return CATS.indexOf(catOf(d)); }
+function catOf(d) { if (d.oneTime) return 'חד פעמי'; return CATS.includes(d.cat) ? d.cat : 'אחר'; }
+function catIdx(d) { return d.oneTime ? CATS.length : CATS.indexOf(catOf(d)); }
 function fillCats(sel) {
   const el = $(sel);
   el.replaceChildren();
@@ -538,7 +537,7 @@ $('oneBtn').onclick = async () => {
   const name = $('oneName').value.trim();
   if (!name) return;
   try {
-    await rtdb.ref(base).push({ name, stock: '', buy: $('oneQty').value.trim(), notes: '', toBuy: true, bought: false, oneTime: true, cat: $('oneCat').value });
+    await rtdb.ref(base).push({ name, stock: '', buy: $('oneQty').value.trim(), notes: '', toBuy: true, bought: false, oneTime: true });
     $('oneName').value = ''; $('oneQty').value = '';
     $('oneModal').hidden = true;
   } catch (e) { setStatus('ההוספה נכשלה: ' + e.message); }
@@ -599,7 +598,6 @@ $('searchBtn').onclick = () => {
 function setStickyTop() {
   document.documentElement.style.setProperty('--hdr', document.querySelector('header').offsetHeight + 'px');
 }
-fillCats('oneCat');
 fillCats('newCat');
 setStickyTop();
 window.addEventListener('resize', setStickyTop);
