@@ -281,9 +281,12 @@ function renderShop() {
   box.replaceChildren($('shopBar'));
   const all = list().filter(x => x.data.toBuy).sort(byName);
   if (!all.length) { box.append(mk('div', 'empty', 'אין פריטים ברשימה')); return; }
-  const todo = all.filter(x => !x.data.bought);
+  const todo = all.filter(x => !x.data.bought).sort((a, b) => (!!a.data.oneTime - !!b.data.oneTime) || byName(a, b));
   const done = all.filter(x => x.data.bought);
+  let group = null;
   for (const { id, data } of todo) {
+    const g = data.oneTime ? 'one' : 'home';
+    if (g !== group) { group = g; box.append(mk('div', 'section', g === 'one' ? 'חד פעמי' : 'מהבית')); }
     const r = mk('div', 'row line');
     r.append(mk('div', 'name', data.name));
     const qtyWrap = mk('div', 'qty-wrap');
