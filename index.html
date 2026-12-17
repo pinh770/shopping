@@ -81,6 +81,7 @@ main{padding-bottom:90px}
 .pick-row button.act.round{margin:0;flex:0 0 auto}
 .track{display:block}
 
+.cat-sel{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);max-width:100%}
 .buy-chk{flex:0 0 auto;width:22px;height:22px;margin:0 4px 0 0;accent-color:var(--accent);cursor:pointer}
 .qty-box{width:64px;padding:8px 6px;text-align:center;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px}
 .notes-line{display:flex;align-items:flex-end;gap:8px;width:100%}
@@ -128,6 +129,7 @@ main{padding-bottom:90px}
     <input id="newName" placeholder="שם המוצר">
     <input id="newStock" placeholder="בבית">
     <input id="newBuy" placeholder="לקנות">
+    <select id="newCat"></select>
     <button class="act round" id="addBtn" title="הוסף">✓</button>
   </div>
 </div>
@@ -159,6 +161,7 @@ main{padding-bottom:90px}
     <h3>מוצר לקנייה חד פעמית</h3>
     <input id="oneName" placeholder="שם המוצר">
     <input id="oneQty" placeholder="כמות">
+    <select id="oneCat"></select>
     <button class="act round" id="oneBtn" title="הוסף">✓</button>
   </div>
 </div>
@@ -241,6 +244,23 @@ function mk(tag, cls, text) {
 function setStatus(t) { $('status').textContent = t; $('status').hidden = !t; }
 function list() { return Object.entries(items).map(([id, data]) => ({ id, data })); }
 function byName(a, b) { return a.data.name.localeCompare(b.data.name, 'he'); }
+const CATS = ['ירקות ופירות', 'בשר ודגים', 'מוצרי חלב', 'לחם ומאפים', 'מזווה', 'משקאות', 'חטיפים ומתוקים', 'ניקיון', 'אחר'];
+function catOf(d) { return CATS.includes(d.cat) ? d.cat : 'אחר'; }
+function catIdx(d) { return CATS.indexOf(catOf(d)); }
+function fillCats(sel) {
+  const el = $(sel);
+  el.replaceChildren();
+  for (const c of CATS) { const o = document.createElement('option'); o.value = c; o.textContent = c; el.append(o); }
+  el.value = 'אחר';
+}
+function catSelect(id, data) {
+  const sel = document.createElement('select');
+  sel.className = 'cat-sel';
+  for (const c of CATS) { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.append(o); }
+  sel.value = catOf(data);
+  sel.onchange = () => save(id, { cat: sel.value });
+  return sel;
+}
 function num(v) { return (v === '' || v == null) ? NaN : Number(String(v).replace(',', '.')); }
 
 function save(id, fields) {
@@ -281,12 +301,12 @@ function renderShop() {
   box.replaceChildren($('shopBar'));
   const all = list().filter(x => x.data.toBuy).sort(byName);
   if (!all.length) { box.append(mk('div', 'empty', 'אין פריטים ברשימה')); return; }
-  const todo = all.filter(x => !x.data.bought).sort((a, b) => (!!a.data.oneTime - !!b.data.oneTime) || byName(a, b));
+  const todo = all.filter(x => !x.data.bought).sort((a, b) => (catIdx(a.data) - catIdx(b.data)) || byName(a, b));
   const done = all.filter(x => x.data.bought);
   let group = null;
   for (const { id, data } of todo) {
-    const g = data.oneTime ? 'one' : 'home';
-    if (g !== group) { group = g; box.append(mk('div', 'section', g === 'one' ? 'חד פעמי' : 'מהבית')); }
+    const g = catOf(data);
+    if (g !== group) { group = g; box.append(mk('div', 'section', g)); }
     const r = mk('div', 'row line');
     r.append(mk('div', 'name', data.name));
     const qtyWrap = mk('div', 'qty-wrap');
@@ -372,6 +392,7 @@ function renderStock() {
   for (const { id, data } of rows) {
     const r = mk('div', 'row');
     r.append(mk('div', 'name', data.name));
+    r.append(catSelect(id, data));
     const qty = document.createElement('input');
     qty.className = 'qty-box';
     qty.placeholder = 'לקנות';
@@ -517,7 +538,7 @@ $('oneBtn').onclick = async () => {
   const name = $('oneName').value.trim();
   if (!name) return;
   try {
-    await rtdb.ref(base).push({ name, stock: '', buy: $('oneQty').value.trim(), notes: '', toBuy: true, bought: false, oneTime: true });
+    await rtdb.ref(base).push({ name, stock: '', buy: $('oneQty').value.trim(), notes: '', toBuy: true, bought: false, oneTime: true, cat: $('oneCat').value });
     $('oneName').value = ''; $('oneQty').value = '';
     $('oneModal').hidden = true;
   } catch (e) { setStatus('ההוספה נכשלה: ' + e.message); }
@@ -578,6 +599,8 @@ $('searchBtn').onclick = () => {
 function setStickyTop() {
   document.documentElement.style.setProperty('--hdr', document.querySelector('header').offsetHeight + 'px');
 }
+fillCats('oneCat');
+fillCats('newCat');
 setStickyTop();
 window.addEventListener('resize', setStickyTop);
 $('addBtn').onclick = async () => {
@@ -585,7 +608,7 @@ $('addBtn').onclick = async () => {
   if (!name) return;
   try {
     await rtdb.ref(base).push({
-      name, stock: $('newStock').value.trim(), buy: $('newBuy').value.trim(), notes: '', toBuy: false
+      name, stock: $('newStock').value.trim(), buy: $('newBuy').value.trim(), notes: '', toBuy: false, cat: $('newCat').value
     });
     $('newName').value = ''; $('newStock').value = ''; $('newBuy').value = '';
     $('addModal').hidden = true;
