@@ -243,7 +243,7 @@ function mk(tag, cls, text) {
 function setStatus(t) { $('status').textContent = t; $('status').hidden = !t; }
 function list() { return Object.entries(items).map(([id, data]) => ({ id, data })); }
 function byName(a, b) { return a.data.name.localeCompare(b.data.name, 'he'); }
-const CATS = ['ירקות ופירות', 'בשר ודגים', 'מוצרי חלב', 'לחם ומאפים', 'מזווה', 'משקאות', 'חטיפים ומתוקים', 'היגיינה / ניקוי', 'אחר'];
+const CATS = ['ירקות ופירות', 'בשר ודגים', 'מוצרי חלב', 'לחם ומאפים', 'משקאות', 'חטיפים ומתוקים', 'היגיינה / ניקוי', 'אחר'];
 function catOf(d) { if (d.oneTime) return 'חד פעמי'; const c = d.cat === 'ניקיון' ? 'היגיינה / ניקוי' : d.cat; return CATS.includes(c) ? c : 'אחר'; }
 function catIdx(d) { return d.oneTime ? CATS.length : CATS.indexOf(catOf(d)); }
 function fillCats(sel) {
